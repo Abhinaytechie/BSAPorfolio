@@ -107,7 +107,7 @@ export default function About() {
               <p className="text-white/60 text-base leading-relaxed">
                 I'm a passionate developer specializing in AI-integrated full-stack solutions.
                 Currently pursuing B.Tech in AI & Machine Learning at Malla Reddy University
-                with a CGPA of 9.11, I focus on building intelligent applications that solve
+                with a CGPA of 9.19, I focus on building intelligent applications that solve
                 real-world problems.
               </p>
 
@@ -182,7 +182,7 @@ export default function About() {
             <motion.div variants={itemVariants} className="grid grid-cols-2 gap-6 pt-8">
               {[
                 { value: '6+', label: 'Projects' },
-                { value: '9.11', label: 'CGPA' },
+                { value: '9.19', label: 'CGPA' },
                 { value: '6+', label: 'Months Exp' },
                 { value: '100+', label: 'DSA Problems' },
               ].map((stat, index) => (

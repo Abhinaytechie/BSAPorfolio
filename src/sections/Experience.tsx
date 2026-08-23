@@ -1,12 +1,23 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Briefcase, GraduationCap, Users, Code, Brain } from 'lucide-react';
+import { Briefcase, GraduationCap, Users, Brain } from 'lucide-react';
 
 const experiences = [
   {
+    type: 'Full-Time',
+    period: 'May 2026 – Present',
+    company: 'Tata Consultancy Services (TCS)',
+    role: 'System Engineer',
+    description: [
+      'Engineered scalable software solutions and enterprise system architectures',
+      'Optimized application performance and streamlined developer workflows across teams',
+    ],
+    icon: Briefcase,
+  },
+  {
     type: 'Internship',
-    period: 'Jan 2026 – Present',
+    period: 'Jan 2026 – Mar 2026',
     company: 'One Tapp Consulting',
     role: 'AI Engineer Intern',
     description: [
@@ -40,7 +51,7 @@ const experiences = [
   },
   {
     type: 'Community',
-    period: '2023 - Present',
+    period: '2023 – 2025',
     company: 'Google Developer Groups (GDG)',
     role: 'Active Member',
     description: [
@@ -49,25 +60,14 @@ const experiences = [
     ],
     icon: Users,
   },
-  {
-    type: 'Open Source',
-    period: 'Summer 2024',
-    company: 'Social Summer of Code (SSOC)',
-    role: 'Contributor',
-    description: [
-      'Contributed to multiple open source projects, focusing on AI-integrated solutions',
-      'Successfully merged 15+ pull requests and collaborated with developers worldwide',
-    ],
-    icon: Code,
-  },
 ];
 
 const education = [
   {
     degree: 'B.Tech in Computer Science & Engineering (AIML)',
     institution: 'Malla Reddy University, Hyderabad',
-    period: 'Jan 2022 – Present',
-    grade: 'CGPA: 9.11',
+    period: 'Jan 2022 – Apr 2026',
+    grade: 'CGPA: 9.19',
     icon: GraduationCap,
   },
 

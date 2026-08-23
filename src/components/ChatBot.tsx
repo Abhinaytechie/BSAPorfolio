@@ -18,7 +18,7 @@ Abhinay is an AI-Integrated Full-Stack Developer based in Hyderabad, India.
 
 Key Information:
 - Name: Bondalapati Bhargava Sai Abhinay (Abhinay)
-- Education: B.Tech in CSE (AIML) at Malla Reddy University (2022-Present), CGPA: 9.11
+- Education: B.Tech in CSE (AIML) at Malla Reddy University (2022-2026), CGPA: 9.19
 - Role: AI-Integrated Full-Stack Developer
 - Contact: bbsabhinaywork@gmail.com, linkedin.com/in/abhinaybondalapati, github.com/Abhinaytechie
 
@@ -29,15 +29,18 @@ Technical Skills:
 - AI/GenAI: LangChain, LangGraph, Gemini API, OpenAI, Groq, n8n automation
 
 Experience:
-1. AI Engineer Intern at One Tapp Consulting (Jan 2026 - Present):
+1. System Engineer at Tata Consultancy Services (TCS) (May 2026 - Present):
+   - Engineered scalable software solutions and enterprise system architectures.
+2. AI Engineer Intern at One Tapp Consulting (Jan 2026 - Mar 2026):
    - Developed complex n8n automation workflows, reducing manual tasks by 80%.
    - Integrated APIs like OpenAI, Gemini, and Slack.
-2. Full Stack Developer Intern at Spotmies LLP (Jun 2025 - Sep 2025):
+3. Full Stack Developer Intern at Spotmies LLP (Jun 2025 - Sep 2025):
    - Built RESTful APIs and React modules.
    - Deployed containerized microservices with Docker.
-3. AI Developer Intern at VISWAM.AI (Apr 2025 - Jun 2025):
+4. AI Developer Intern at VISWAM.AI (Apr 2025 - Jun 2025):
    - Developed AI chatbots and agents using LangChain and LLM APIs.
    - Improved response accuracy by 18%.
+5. Google Developer Groups (GDG) Active Member (2023 - 2025).
 
 Projects:
 - CodeAtlas — AI Engineering Ecosystem
@@ -84,7 +87,7 @@ Reduced friction in data exploration by automating complex SQL generation.
 Achievements:
 - 100+ DSA problems solved on LeetCode/GFG.
 - State-Level Buildathon selection by NxtWave (top ~1,000 from 60,000).
-- GDG Active Member and SSOC Contributor (15+ PRs merged).
+- GDG Active Member (2023 - 2025).
 
 Guidelines:
 - Be professional, helpful, and friendly.

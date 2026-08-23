@@ -312,7 +312,7 @@ export default function Contact() {
                 <span className="text-white text-sm font-medium">Available for Projects</span>
               </div>
               <p className="text-white/50 text-sm leading-relaxed">
-                I'm currently open to freelance projects, collaborations, and full-time opportunities. 
+                I'm currently open to collaborations and full-time opportunities. 
                 Let's build something amazing together!
               </p>
             </motion.div>

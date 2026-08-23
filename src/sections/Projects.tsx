@@ -18,7 +18,7 @@ const projects = [
     tags: ['n8n', 'Groq API', 'linkedin webhooks'],
     impact: '10x Outreach Efficiency',
     category: 'Automations',
-    links: { github: 'https://github.com/Abhinaytechie/linkedinautomation', live: '#' }
+    links: { github: 'https://github.com/Abhinaytechie/linkedinautomation' }
   },
   {
     title: 'Research AI',
@@ -34,7 +34,7 @@ const projects = [
     tags: ['Python', 'LangChain', 'SQL', 'OpenAI API'],
     impact: '70% Faster Queries',
     category: 'Backend',
-    links: { github: 'https://github.com/Abhinaytechie/Sql_Agent', live: '#' }
+    links: { github: 'https://github.com/Abhinaytechie/Sql_Agent' }
   }
 ];
 
@@ -191,22 +191,30 @@ export default function Projects() {
 
                 {/* Links */}
                 <div className="flex gap-4 pt-4">
-                  <motion.a
-                    href={project.links.github}
-                    className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
-                    whileHover={{ x: 4 }}
-                  >
-                    <Github size={16} />
-                    <span>Code</span>
-                  </motion.a>
-                  <motion.a
-                    href={project.links.live}
-                    className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
-                    whileHover={{ x: 4 }}
-                  >
-                    <ExternalLink size={16} />
-                    <span>Live Demo</span>
-                  </motion.a>
+                  {project.links.github && (
+                    <motion.a
+                      href={project.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
+                      whileHover={{ x: 4 }}
+                    >
+                      <Github size={16} />
+                      <span>Code</span>
+                    </motion.a>
+                  )}
+                  {project.links.live && (
+                    <motion.a
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
+                      whileHover={{ x: 4 }}
+                    >
+                      <ExternalLink size={16} />
+                      <span>Live Demo</span>
+                    </motion.a>
+                  )}
                 </div>
               </div>
 

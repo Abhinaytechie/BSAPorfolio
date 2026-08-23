@@ -28,7 +28,7 @@ const FloatingParticle = ({ delay, x, y, size }: { delay: number; x: string; y: 
 const quickStats = [
   { icon: Code2, value: '6+', label: 'Projects', desc: 'AI & Full-Stack' },
   { icon: Briefcase, value: '3', label: 'Internships', desc: 'Industry Experience' },
-  { icon: Award, value: '9.11', label: 'CGPA', desc: 'Academic Excellence' },
+  { icon: Award, value: '9.19', label: 'CGPA', desc: 'Academic Excellence' },
   { icon: Zap, value: '100+', label: 'DSA', desc: 'Problems Solved' },
 ];
 
@@ -109,7 +109,7 @@ export default function Hero() {
       />
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-8 py-32 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-start">
           {/* Left Column - Main Content */}
           <div className="space-y-8">
             {/* Title */}
@@ -170,14 +170,7 @@ export default function Hero() {
                 >
                   Full-Stack Engineer
                 </motion.p>
-                <motion.p
-                  className="text-white/90 text-lg font-medium"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.9, duration: 0.4 }}
-                >
-                  Freelance
-                </motion.p>
+
               </div>
             </motion.div>
 
@@ -270,23 +263,7 @@ export default function Hero() {
               ))}
             </div>
 
-            {/* Availability Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.4, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="flex items-center gap-4 p-4 border border-white/10"
-            >
-              <motion.span
-                className="w-3 h-3 bg-green-500 rounded-full"
-                animate={{ scale: [1, 1.2, 1], opacity: [1, 0.7, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              />
-              <div>
-                <p className="text-white text-sm font-medium">Available for Projects</p>
-                <p className="text-white/40 text-xs">Open to freelance & full-time opportunities</p>
-              </div>
-            </motion.div>
+           
 
             {/* Tech Stack Preview */}
             <motion.div
