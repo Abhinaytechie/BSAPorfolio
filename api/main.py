@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 import os
 import re
 import logging
@@ -53,6 +54,13 @@ class QuestionInput(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     question: str = Field(min_length=1, max_length=3000)
+
+
+class InquiryInput(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    subject: str = Field(default="", max_length=160)
+    message: str = Field(min_length=1, max_length=3000)
 
 
 class AIHistoryMessage(BaseModel):
@@ -123,10 +131,11 @@ async def ai_database_request(method: str, path: str, *, params=None, json=None,
     return await supabase_request(method, path, params=params, json=json, prefer=prefer, service_role=True)
 
 
+notification_email_sender = SMTPEmailSender()
 ai_gateway = AIGateway(
     ai_database_request,
     encryption_key=os.environ.get("AI_CONFIG_ENCRYPTION_KEY"),
-    email_sender=SMTPEmailSender(),
+    email_sender=notification_email_sender,
     dashboard_url=os.environ.get("AI_ADMIN_DASHBOARD_URL"),
     alert_cooldown_seconds=os.environ.get("AI_ALERT_COOLDOWN_SECONDS"),
 )
@@ -228,6 +237,31 @@ async def record_click(item_id: str):
 async def create_question(question: QuestionInput):
     payload = question.model_dump(mode="json")
     await supabase_request("POST", "/rest/v1/creator_questions", json=payload, prefer="return=minimal")
+    return {"ok": True}
+
+
+@app.post("/api/inquiries", status_code=202)
+async def send_inquiry(inquiry: InquiryInput):
+    name = inquiry.name.strip()
+    message = inquiry.message.strip()
+    if not name or not message:
+        raise HTTPException(422, "Name and message cannot be blank.")
+
+    subject = " ".join(inquiry.subject.split())
+    email_subject = f"Portfolio inquiry: {subject or name}"
+    email_text = (
+        f"New portfolio inquiry received at {datetime.now(timezone.utc).isoformat()}.\n\n"
+        f"Name: {name}\n"
+        f"Email: {inquiry.email}\n"
+        f"Subject: {subject or '(not provided)'}\n\n"
+        f"{message}\n"
+    )
+    if not await notification_email_sender.send(
+        email_subject,
+        email_text,
+        reply_to=str(inquiry.email),
+    ):
+        raise HTTPException(503, "Your inquiry could not be delivered. Please try again or email directly.")
     return {"ok": True}
 
 

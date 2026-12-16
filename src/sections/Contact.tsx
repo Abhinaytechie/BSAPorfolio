@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
+import { creatorApi } from '../lib/creatorApi';
 
 const EMAIL = 'bbsabhinaywork@gmail.com';
 
@@ -11,21 +12,32 @@ export default function Contact() {
     message: '',
   });
   const [copied, setCopied] = useState(false);
-  const [draftOpened, setDraftOpened] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject =
-      formData.subject.trim() || `Portfolio Inquiry from ${formData.name.trim()}`;
-    const bodyLines = [
-      `Name: ${formData.name.trim()}`,
-      `Email: ${formData.email.trim()}`,
-      '',
-      formData.message.trim(),
-    ];
-    const mailtoUrl = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-    window.location.href = mailtoUrl;
-    setDraftOpened(true);
+    setSending(true);
+    setSendError('');
+    setSent(false);
+    try {
+      await creatorApi('/inquiries', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim(),
+          message: formData.message.trim(),
+        }),
+      });
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setSent(true);
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : 'Your inquiry could not be sent. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -58,7 +70,7 @@ export default function Contact() {
               </h2>
               <p className="text-sm sm:text-[15px] text-[#a3a3a3] mb-8 max-w-[48ch]">
                 Have an automation workflow, AI agent, or full-stack project in mind?
-                Compose a note below to open your email client directly.
+                Send your inquiry here and I&apos;ll get back to you by email.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -74,6 +86,7 @@ export default function Contact() {
                       id="contact-name"
                       type="text"
                       required
+                      maxLength={120}
                       value={formData.name}
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
@@ -94,6 +107,7 @@ export default function Contact() {
                       id="contact-email"
                       type="email"
                       required
+                      maxLength={254}
                       value={formData.email}
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
@@ -114,6 +128,7 @@ export default function Contact() {
                   <input
                     id="contact-subject"
                     type="text"
+                    maxLength={160}
                     value={formData.subject}
                     onChange={(e) =>
                       setFormData({ ...formData, subject: e.target.value })
@@ -133,6 +148,7 @@ export default function Contact() {
                   <textarea
                     id="contact-message"
                     required
+                    maxLength={3000}
                     rows={4}
                     value={formData.message}
                     onChange={(e) =>
@@ -146,20 +162,15 @@ export default function Contact() {
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#f5f5f5] text-[#0a0a0a] text-[13px] font-semibold tracking-[0.02em] hover:bg-[#d4d4d4] transition-colors"
+                    disabled={sending}
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#f5f5f5] text-[#0a0a0a] text-[13px] font-semibold tracking-[0.02em] hover:bg-[#d4d4d4] transition-colors disabled:cursor-wait disabled:opacity-60"
                   >
                     <Mail size={15} aria-hidden="true" />
-                    <span>Open Email Draft</span>
+                    <span>{sending ? 'Sending inquiry…' : 'Send Inquiry'}</span>
                   </button>
 
-                  {draftOpened && (
-                    <span
-                      role="status"
-                      className="font-mono text-xs text-[#a3a3a3]"
-                    >
-                      Draft opened for {EMAIL}
-                    </span>
-                  )}
+                  {sent && <span role="status" className="font-mono text-xs text-[#a3a3a3]">Inquiry sent. I&apos;ll reply to your email.</span>}
+                  {sendError && <span role="alert" className="font-mono text-xs text-red-300">{sendError}</span>}
                 </div>
               </form>
             </div>

@@ -356,13 +356,18 @@ class AIGatewayFailureTests(unittest.IsolatedAsyncioTestCase):
         )
         with patch("email_alerts.smtplib.SMTP") as smtp_factory:
             smtp = smtp_factory.return_value.__enter__.return_value
-            self.assertTrue(await sender.send("Test subject", "Test message"))
+            self.assertTrue(await sender.send(
+                "Test subject",
+                "Test message",
+                reply_to="visitor@example.com",
+            ))
         smtp_factory.assert_called_once_with("smtp.gmail.com", 587, timeout=10)
         smtp.starttls.assert_called_once()
         smtp.login.assert_called_once_with("sender@example.com", "app-password")
         message = smtp.send_message.call_args.args[0]
         self.assertEqual(message["To"], "admin@example.com")
         self.assertEqual(message["Subject"], "Test subject")
+        self.assertEqual(message["Reply-To"], "visitor@example.com")
         self.assertEqual(message.get_content().strip(), "Test message")
 
     async def test_smtp_delivery_failure_is_reported_without_raising(self):

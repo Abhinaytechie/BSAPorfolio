@@ -18,7 +18,7 @@ os.environ.update({
 })
 
 from ai_gateway import GatewayUnavailable, UNAVAILABLE_MESSAGE
-from main import ai_gateway, app, current_admin
+from main import ai_gateway, app, current_admin, notification_email_sender, notification_email_sender
 
 
 class AIGatewayRouteTests(unittest.IsolatedAsyncioTestCase):
@@ -93,6 +93,92 @@ class AIGatewayRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertNotIn("password", response.text.lower())
         self.assertNotIn("private smtp detail", response.text.lower())
+
+    async def test_public_inquiry_sends_email_with_reply_to(self):
+        with patch.object(
+            notification_email_sender,
+            "send",
+            new=AsyncMock(return_value=True),
+        ) as send:
+            response = await self.client.post(
+                "/api/inquiries",
+                json={
+                    "name": "Alex",
+                    "email": "alex@example.com",
+                    "subject": "Project inquiry\r\nBcc: attacker@example.com",
+                    "message": "I would like to discuss an automation project.",
+                },
+            )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.json(), {"ok": True})
+        args, kwargs = send.await_args
+        self.assertEqual(args[0], "Portfolio inquiry: Project inquiry Bcc: attacker@example.com")
+        self.assertIn("I would like to discuss an automation project.", args[1])
+        self.assertEqual(kwargs["reply_to"], "alex@example.com")
+
+    async def test_inquiry_reports_delivery_failure_without_exposing_smtp_details(self):
+        with patch.object(
+            notification_email_sender,
+            "send",
+            new=AsyncMock(return_value=False),
+        ):
+            response = await self.client.post(
+                "/api/inquiries",
+                json={
+                    "name": "Alex",
+                    "email": "alex@example.com",
+                    "subject": "",
+                    "message": "Please contact me.",
+                },
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("smtp", response.text.lower())
+        self.assertNotIn("password", response.text.lower())
+
+    async def test_public_inquiry_sends_email_with_reply_to(self):
+        with patch.object(
+            notification_email_sender,
+            "send",
+            new=AsyncMock(return_value=True),
+        ) as send:
+            response = await self.client.post(
+                "/api/inquiries",
+                json={
+                    "name": "Alex",
+                    "email": "alex@example.com",
+                    "subject": "Project inquiry\r\nBcc: attacker@example.com",
+                    "message": "I would like to discuss an automation project.",
+                },
+            )
+
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.json(), {"ok": True})
+        args, kwargs = send.await_args
+        self.assertEqual(args[0], "Portfolio inquiry: Project inquiry Bcc: attacker@example.com")
+        self.assertIn("I would like to discuss an automation project.", args[1])
+        self.assertEqual(kwargs["reply_to"], "alex@example.com")
+
+    async def test_inquiry_reports_delivery_failure_without_exposing_smtp_details(self):
+        with patch.object(
+            notification_email_sender,
+            "send",
+            new=AsyncMock(return_value=False),
+        ):
+            response = await self.client.post(
+                "/api/inquiries",
+                json={
+                    "name": "Alex",
+                    "email": "alex@example.com",
+                    "subject": "",
+                    "message": "Please contact me.",
+                },
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn("smtp", response.text.lower())
+        self.assertNotIn("password", response.text.lower())
 
     async def test_gateway_config_requires_a_primary_provider_model(self):
         async def authenticated_admin():

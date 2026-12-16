@@ -10,7 +10,7 @@ logger = logging.getLogger("ai_gateway.email")
 
 
 class EmailSender(Protocol):
-    async def send(self, subject: str, text: str) -> bool: ...
+    async def send(self, subject: str, text: str, *, reply_to: str | None = None) -> bool: ...
 
 
 class SMTPEmailSender:
@@ -31,18 +31,18 @@ class SMTPEmailSender:
         self.admin_email = admin_email if admin_email is not None else os.getenv("ADMIN_ALERT_EMAIL", "")
         self.from_email = from_email if from_email is not None else os.getenv("ALERT_FROM_EMAIL", "")
 
-    async def send(self, subject: str, text: str) -> bool:
+    async def send(self, subject: str, text: str, *, reply_to: str | None = None) -> bool:
         if not all((self.host, self.username, self.password, self.admin_email, self.from_email)):
             logger.warning("SMTP alerting is not configured; email was not sent.")
             return False
         try:
-            await asyncio.to_thread(self._send_sync, subject, text)
+            await asyncio.to_thread(self._send_sync, subject, text, reply_to)
             return True
         except Exception as exc:
             logger.warning("SMTP email delivery failed (%s).", type(exc).__name__)
             return False
 
-    def _send_sync(self, subject: str, text: str) -> None:
+    def _send_sync(self, subject: str, text: str, reply_to: str | None) -> None:
         port = int(self.port)
         if port != 587:
             raise ValueError("SMTP STARTTLS requires port 587.")
@@ -51,6 +51,8 @@ class SMTPEmailSender:
         message["From"] = self.from_email
         message["To"] = self.admin_email
         message["Subject"] = subject
+        if reply_to:
+            message["Reply-To"] = reply_to
         message.set_content(text)
 
         with smtplib.SMTP(self.host, port, timeout=10) as smtp:
