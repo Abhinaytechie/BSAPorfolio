@@ -3,94 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { AI_UNAVAILABLE_MESSAGE, streamAIAgentResponse } from '../lib/aiGateway';
 
 interface Message {
   role: 'user' | 'assistant';
   content: string;
-}
-
-const PORTFOLIO_CONTEXT = `
-You are the AI assistant for Bondalapati Bhargava Sai Abhinay's portfolio.
-Abhinay is a System Engineer at Tata Consultancy Services (TCS) and an AI-Integrated Full-Stack & Automation Developer based in Hyderabad, India, open to select collaborations.
-
-Key Information:
-- Name: Bondalapati Bhargava Sai Abhinay (Abhinay)
-- Education: B.Tech in CSE (AIML) at Malla Reddy University (Jan 2022 – Apr 2026), CGPA: 9.19
-- Current Role: System Engineer at TCS (May 2026 – Present), open to select freelance & automation collaborations
-- Contact: bbsabhinaywork@gmail.com, linkedin.com/in/abhinaybondalapati, github.com/Abhinaytechie
-
-Technical Skills:
-- Languages: Python, Java, JavaScript, TypeScript, SQL
-- Frontend: React, Tailwind CSS, Framer Motion, Vite
-- Backend: FastAPI, Spring Boot, PostgreSQL, MongoDB, MySQL, Docker
-- AI/GenAI & Automation: LangChain, LangGraph, Gemini API, OpenAI, Groq API, n8n, Make.com
-
-Experience:
-1. System Engineer at Tata Consultancy Services (TCS) (May 2026 – Present):
-   - Engineered scalable software solutions and enterprise system architectures; optimized application performance and team workflows.
-2. AI Engineer Intern at One Tapp Consulting (Jan 2026 – Mar 2026):
-   - Developed complex n8n automation workflows reducing manual tasks by 80%; integrated OpenAI, Gemini, Slack, and custom webhooks.
-3. Full Stack Developer Intern at Spotmies LLP (Jun 2025 – Sep 2025):
-   - Built RESTful APIs and React modules (+25% dev efficiency); deployed containerized microservices with Docker and MongoDB.
-4. AI Developer Intern at VISWAM.AI (Apr 2025 – Jun 2025):
-   - Developed AI chatbots and agents using LangChain, OpenAI, and Gemini APIs; improved response accuracy by 18%.
-5. Google Developer Groups (GDG) Active Member (2023 – 2025).
-
-Projects:
-- CodeAtlas: AI engineering platform with AST parsing, Vector DB repository visualization (~40% faster onboarding), personalized roadmaps, AI mock interview simulator, and README generator. Live: https://yourcodeatlas.vercel.app/
-- LinkedIn Automation System: Automated workflow built with Python, LangChain, n8n, Groq API, and LinkedIn webhooks to research AI trends and publish posts (10x outreach efficiency).
-- Research AI: Gemini-powered paper summarization, insight extraction, and reference management built with React, Spring Boot, and MongoDB (5x research speed). Live: https://smart-research-ai.vercel.app/
-- SQL Agent: Natural language to SQL agent built with Python, LangChain, SQL, and OpenAI API, reducing query execution time by 70%.
-
-Achievements:
-- 100+ DSA problems solved on LeetCode and GeeksforGeeks.
-- State-Level Buildathon selection by NxtWave (top ~1,000 from 60,000).
-- GDG Active Member (2023 – 2025).
-
-Beyond Code — Content Creation:
-- Content Creator & Digital Influencer on Instagram (@abhinaydecoded, https://www.instagram.com/abhinaydecoded/) with 7.5K+ followers.
-- Focuses on tech & AI content, career & placement resources, gadgets, lifestyle & personal storytelling, and community engagement; open to brand collaborations.
-
-Guidelines:
-- Be professional, concise, and helpful.
-- Keep responses focused on Abhinay's engineering work and experience.
-- Always respond in clean, human-readable markdown.
-`;
-
-async function generateAIResponse(history: Message[], userInput: string): Promise<string> {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
-
-  if (!apiKey || apiKey === 'your_api_key_here') {
-    return "I'm currently in offline mode because the API key is not configured. Abhinay is a System Engineer at TCS specializing in Python, LangChain, n8n automation, React, and Spring Boot.";
-  }
-
-  try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash',
-      systemInstruction: PORTFOLIO_CONTEXT,
-    });
-
-    const mappedHistory = history.slice(1).map((msg) => ({
-      role: msg.role === 'user' ? ('user' as const) : ('model' as const),
-      parts: [{ text: msg.content }],
-    }));
-
-    const chat = model.startChat({ history: mappedHistory });
-    const result = await chat.sendMessage(userInput);
-    const response = await result.response;
-    return response.text();
-  } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    if (errorMessage.includes('API key not valid')) {
-      return 'The configured API key appears invalid. Please check your `.env` file.';
-    }
-    if (errorMessage.includes('quota')) {
-      return 'Daily API quota reached. Please reach out directly at bbsabhinaywork@gmail.com.';
-    }
-    return `Unable to generate a response right now (${errorMessage}).`;
-  }
+  id: string;
+  failedRequest?: boolean;
 }
 
 export default function ChatBot() {
@@ -100,6 +19,7 @@ export default function ChatBot() {
       role: 'assistant',
       content:
         "Ask anything about Abhinay's TCS work, Python + LangChain / n8n automations, or shipped projects.",
+      id: 'welcome',
     },
   ]);
   const [input, setInput] = useState('');
@@ -127,14 +47,43 @@ export default function ChatBot() {
     if (!input.trim() || isTyping) return;
 
     const userMessage = input.trim();
-    const updatedHistory = [...messages];
-    setInput('');
-    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+    const userId = crypto.randomUUID();
+    const responseId = crypto.randomUUID();
+    const history = messages
+      .filter(message => message.id !== 'welcome' && !message.failedRequest && message.content !== AI_UNAVAILABLE_MESSAGE)
+      .slice(-20)
+      .map(({ role, content }) => ({ role, content }));
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', content: userMessage, id: userId },
+      { role: 'assistant', content: '', id: responseId },
+    ]);
     setIsTyping(true);
-
-    const response = await generateAIResponse(updatedHistory, userMessage);
-    setMessages((prev) => [...prev, { role: 'assistant', content: response }]);
-    setIsTyping(false);
+    try {
+      await streamAIAgentResponse('portfolio-assistant', history, userMessage, text => {
+        setMessages(previous => previous.map(message =>
+          message.id === responseId ? { ...message, content: message.content + text } : message,
+        ));
+      }, () => {
+        setMessages(previous => previous.map(message =>
+          message.id === responseId ? { ...message, content: '' } : message,
+        ));
+      });
+      setInput(current => current === userMessage ? '' : current);
+      setMessages(previous => previous.map(message =>
+        message.id === responseId && !message.content
+          ? { ...message, content: 'I could not produce a response. Please try again.' }
+          : message,
+      ));
+    } catch {
+      setMessages(previous => previous.map(message => {
+        if (message.id === userId) return { ...message, failedRequest: true };
+        if (message.id === responseId) return { ...message, content: AI_UNAVAILABLE_MESSAGE };
+        return message;
+      }));
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -201,9 +150,9 @@ export default function ChatBot() {
 
             {/* Messages */}
             <div className="h-[300px] overflow-y-auto p-4 space-y-3">
-              {messages.map((message, index) => (
+              {messages.map((message) => (
                 <div
-                  key={index}
+                  key={message.id}
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div

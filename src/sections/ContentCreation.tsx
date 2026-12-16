@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram } from 'lucide-react';
+import { ArrowUpRight, Instagram, Sparkles } from 'lucide-react';
 
 const creatorHighlights = [
   'Tech & AI focused content',
@@ -56,6 +56,9 @@ export default function ContentCreation() {
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </div>
+              <a href="/creator" className="inline-flex items-center gap-2.5 px-5 py-2.5 border border-[#36332e] text-[#f5f5f5] font-mono text-xs tracking-[0.04em] hover:bg-[#171613] transition-colors">
+                <Sparkles size={14} aria-hidden="true" /> Explore the Creator Hub <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
             </div>
 
             {/* Right Metrics & Focus List */}

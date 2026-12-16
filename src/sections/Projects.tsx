@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Github } from 'lucide-react';
 
 interface Project {
@@ -135,17 +136,24 @@ export default function Projects() {
                       <span className="hidden md:block font-mono text-xs text-[#f5f5f5] text-right">
                         {project.impact}
                       </span>
-                      <span
+                      <motion.span
+                        animate={{ rotate: isOpen ? 45 : 0, color: isOpen ? '#f5f5f5' : '#a3a3a3' }}
+                        transition={{ duration: 0.24, ease: 'easeOut' }}
                         className="font-mono text-lg text-[#a3a3a3] text-right select-none"
                         aria-hidden="true"
                       >
                         {isOpen ? '−' : '+'}
-                      </span>
+                      </motion.span>
                     </button>
 
-                    {isOpen && (
-                      <div
+                    <AnimatePresence initial={false}>
+                    {isOpen && <motion.div
                         id={`project-panel-${idx}`}
+                        initial={{ opacity: 0, height: 0, y: -8 }}
+                        animate={{ opacity: 1, height: 'auto', y: 0 }}
+                        exit={{ opacity: 0, height: 0, y: -6 }}
+                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ overflow: 'hidden' }}
                         className="pb-7 pt-1 pl-2 md:pl-14 pr-2 grid md:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8"
                       >
                         <div className="space-y-4">
@@ -216,8 +224,8 @@ export default function Projects() {
                             )}
                           </div>
                         </div>
-                      </div>
-                    )}
+                    </motion.div>}
+                    </AnimatePresence>
                   </article>
                 );
               })}
