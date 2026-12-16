@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/creator",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/creator/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
