@@ -13,6 +13,7 @@ os.environ.update({
     "SUPABASE_PUBLISHABLE_KEY": "test-publishable-key",
     "SUPABASE_SERVICE_ROLE_KEY": "test-service-role-key",
     "FIREBASE_PROJECT_ID": "test-firebase-project",
+    "CORS_ORIGINS": "https://bsa-porfolio.vercel.app,http://localhost:5173",
     "AI_CONFIG_ENCRYPTION_KEY": Fernet.generate_key().decode(),
 })
 
@@ -66,6 +67,21 @@ class AIGatewayRouteTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.post("/api/ai/admin/test-email")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"ok": True})
+
+    async def test_cors_preflight_allows_production_vercel_origin(self):
+        response = await self.client.options(
+            "/api/items",
+            headers={
+                "Origin": "https://bsa-porfolio.vercel.app",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["access-control-allow-origin"],
+            "https://bsa-porfolio.vercel.app",
+        )
 
     async def test_test_email_endpoint_does_not_expose_delivery_errors(self):
         async def authenticated_admin():
