@@ -1,258 +1,243 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef } from 'react';
-import { ExternalLink, Github } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Github } from 'lucide-react';
 
-const projects = [
+interface Project {
+  number: string;
+  title: string;
+  signature: string;
+  category: string;
+  impact: string;
+  hardPart: string;
+  result: string;
+  tags: string[];
+  links: {
+    github?: string;
+    live?: string;
+  };
+}
+
+const projects: Project[] = [
   {
+    number: '01',
     title: 'CodeAtlas',
-    description: 'An AI-powered assistant designed to revolutionize how developers navigate and understand large codebases. It solves the problem of code complexity by providing intelligent, context-aware explanations and navigation.',
+    signature: 'map(repo) → onboarding',
+    category: 'AI Engineering',
+    impact: '~40% faster onboarding',
+    hardPart:
+      'Turning a large repository into a path a new engineer can follow — AST structure, a visual map, and guidance that does not dump the whole codebase at once.',
+    result: 'Roadmaps, mock interviews, and README generation. About 40% faster onboarding.',
     tags: ['React', 'AI Agents', 'AST Parsing', 'Vector DB'],
-    impact: 'Reduces onboarding time by 40%',
-    category: 'AI',
-    links: { github: 'https://github.com/Abhinaytechie/CodeAtlas', live: 'https://yourcodeatlas.vercel.app/' }
+    links: {
+      github: 'https://github.com/Abhinaytechie/CodeAtlas',
+      live: 'https://yourcodeatlas.vercel.app/',
+    },
   },
   {
+    number: '02',
     title: 'LinkedIn Automation System',
-    description: 'An automated workflow to research current AI Trends from the internet and post it on LinkedIn',
-    tags: ['n8n', 'Groq API', 'linkedin webhooks'],
-    impact: '10x Outreach Efficiency',
-    category: 'Automations',
-    links: { github: 'https://github.com/Abhinaytechie/linkedinautomation' }
+    signature: 'publish(trend) → post',
+    category: 'Automation',
+    impact: '10× outreach efficiency',
+    hardPart:
+      'Keeping research, drafting, and publishing in one loop so the post stays specific to the day’s signal instead of reading like a generic model dump.',
+    result: 'Trend research to a published post, with about 10× outreach efficiency.',
+    tags: ['Python', 'LangChain', 'n8n', 'Groq API', 'LinkedIn Webhooks'],
+    links: {
+      github: 'https://github.com/Abhinaytechie/linkedinautomation',
+    },
   },
   {
+    number: '03',
     title: 'Research AI',
-    description: 'An all-in-one AI platform to summarize research papers, extract insights, manage references, and accelerate academic productivity. Fully powered by Gemini API.',
+    signature: 'summarize(paper) → brief',
+    category: 'AI Platform',
+    impact: '5× research speed',
+    hardPart:
+      'Pulling a usable brief out of a paper — summary, structured insights, and references — without dropping the citation trail.',
+    result: 'Paper to brief in one pass. About 5× research speed.',
     tags: ['React', 'Spring Boot', 'Gemini API', 'MongoDB'],
-    impact: 'Accelerates research by 5x',
-    category: 'AI',
-    links: { github: 'https://github.com/Abhinaytechie/SmartResearchAi', live: 'https://smart-research-ai.vercel.app/' }
+    links: {
+      github: 'https://github.com/Abhinaytechie/SmartResearchAi',
+      live: 'https://smart-research-ai.vercel.app/',
+    },
   },
   {
+    number: '04',
     title: 'SQL Agent',
-    description: 'An AI agent that converts natural language into optimized SQL queries, reducing query execution time by 70%. Built with LangChain to understand complex database schemas and generate accurate queries.',
+    signature: 'ask(question) → sql',
+    category: 'Backend / NLP',
+    impact: '70% faster queries',
+    hardPart:
+      'Holding schema context across steps so the generated SQL matches the real database, then executing it instead of stopping at a guess.',
+    result: 'Natural language to live SQL. About 70% faster queries.',
     tags: ['Python', 'LangChain', 'SQL', 'OpenAI API'],
-    impact: '70% Faster Queries',
-    category: 'Backend',
-    links: { github: 'https://github.com/Abhinaytechie/Sql_Agent' }
-  }
+    links: {
+      github: 'https://github.com/Abhinaytechie/Sql_Agent',
+    },
+  },
 ];
 
 export default function Projects() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 60 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-    },
+  const toggleRow = (idx: number) => {
+    setOpenIndex((prev) => (prev === idx ? null : idx));
   };
 
   return (
-    <section id="projects" className="relative bg-black py-32 overflow-hidden">
-      {/* Animated Background Pattern */}
-      <div className="absolute inset-0 opacity-[0.02]">
-        <motion.div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
-            backgroundSize: '40px 40px'
-          }}
-          animate={{
-            backgroundPosition: ['0px 0px', '40px 40px'],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
-      </div>
+    <section
+      id="projects"
+      className="bg-[#0a0a0a] border-b border-[#232323] py-14 sm:py-20"
+    >
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6">
+        <div className="grid lg:grid-cols-[200px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+          {/* Sticky Editorial Index Rail */}
+          <div className="lg:sticky lg:top-24 font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]">
+            01 / Selected Work
+          </div>
 
-      {/* Floating glow */}
-      <motion.div
-        className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-white/[0.01] rounded-full blur-3xl"
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.2, 0.4, 0.2],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
+          <div>
+            {/* Section Header */}
+            <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8">
+              <h2 className="font-serif font-normal text-[#f5f5f5] text-[clamp(2rem,4vw,3.25rem)] leading-[1.05]">
+                Systems built for real throughput.
+              </h2>
+              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373]">
+                Click any row to inspect
+              </span>
+            </div>
 
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
-          className="mb-16"
-        >
-          <motion.p
-            className="text-white/40 text-sm uppercase tracking-[0.2em] font-medium mb-4"
-            animate={{ opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            Selected
-          </motion.p>
-          <h2 className="text-white text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight">
-            Work
-          </h2>
-          <p className="text-white/50 text-base mt-4 max-w-xl">
-            High-impact solutions solving complex problems with AI and Automation.
-          </p>
-        </motion.div>
+            {/* Interactive Broadsheet Ledger */}
+            <div className="border-t border-[#f5f5f5]">
+              {projects.map((project, idx) => {
+                const isOpen = openIndex === idx;
+                return (
+                  <article
+                    key={project.title}
+                    className="border-b border-[#232323] last:border-b-[#f5f5f5] transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleRow(idx)}
+                      aria-expanded={isOpen}
+                      aria-controls={`project-panel-${idx}`}
+                      className="w-full text-left py-5 sm:py-6 px-2 -mx-2 grid grid-cols-[34px_minmax(0,1fr)_28px] md:grid-cols-[44px_minmax(0,1.4fr)_130px_170px_28px] gap-3 sm:gap-4 items-center hover:bg-[#121212] transition-colors"
+                    >
+                      <span className="font-mono text-xs text-[#737373]">
+                        {project.number}
+                      </span>
+                      <span className="font-serif text-2xl sm:text-[28px] leading-tight text-[#f5f5f5]">
+                        {project.title}
+                      </span>
+                      <span className="hidden md:block font-mono text-[11px] uppercase tracking-[0.1em] text-[#a3a3a3]">
+                        {project.category}
+                      </span>
+                      <span className="hidden md:block font-mono text-xs text-[#f5f5f5] text-right">
+                        {project.impact}
+                      </span>
+                      <span
+                        className="font-mono text-lg text-[#a3a3a3] text-right select-none"
+                        aria-hidden="true"
+                      >
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
 
-        {/* Projects Grid */}
-        <motion.div
-          ref={ref}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          variants={containerVariants}
-          className="grid md:grid-cols-2 gap-8"
-        >
-          {projects.map((project, index) => (
-            <motion.article
-              key={project.title}
-              variants={itemVariants}
-              whileHover={{ y: -8, borderColor: "rgba(255,255,255,0.3)" }}
-              className="group relative border border-white/10 transition-all duration-500 overflow-hidden"
-            >
-              {/* Category Badge */}
-              <motion.div
-                className="absolute top-4 left-4 z-10"
-                initial={{ opacity: 0, x: -10 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ delay: 0.3 + index * 0.1, duration: 0.4 }}
+                    {isOpen && (
+                      <div
+                        id={`project-panel-${idx}`}
+                        className="pb-7 pt-1 pl-2 md:pl-14 pr-2 grid md:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8"
+                      >
+                        <div className="space-y-4">
+                          <p className="font-mono text-xs text-[#d4d4d4]">
+                            {project.signature}
+                          </p>
+                          <div className="flex md:hidden flex-wrap items-center gap-3 font-mono text-[11px]">
+                            <span className="uppercase tracking-[0.1em] text-[#737373]">
+                              {project.category}
+                            </span>
+                            <span className="text-[#f5f5f5]">{project.impact}</span>
+                          </div>
+                          <div className="space-y-3 max-w-[56ch]">
+                            <div>
+                              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#737373] mb-1">
+                                Hard part
+                              </p>
+                              <p className="text-sm sm:text-[15px] leading-relaxed text-[#a3a3a3]">
+                                {project.hardPart}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#737373] mb-1">
+                                Result
+                              </p>
+                              <p className="text-sm sm:text-[15px] leading-relaxed text-[#f5f5f5]">
+                                {project.result}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-4">
+                          <div className="flex flex-wrap gap-2">
+                            {project.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="font-mono text-[11px] px-2.5 py-1 border border-[#232323] bg-[#121212] text-[#d4d4d4]"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] font-medium">
+                            {project.links.live && (
+                              <a
+                                href={project.links.live}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[#f5f5f5] underline underline-offset-4 hover:text-[#a3a3a3] transition-colors"
+                              >
+                                <span>Live Demo</span>
+                                <ArrowUpRight size={14} aria-hidden="true" />
+                              </a>
+                            )}
+                            {project.links.github && (
+                              <a
+                                href={project.links.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-[#f5f5f5] underline underline-offset-4 hover:text-[#a3a3a3] transition-colors"
+                              >
+                                <Github size={14} aria-hidden="true" />
+                                <span>Source Code</span>
+                                <ArrowUpRight size={14} aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Full GitHub Archive Link */}
+            <div className="mt-8 flex justify-start">
+              <a
+                href="https://github.com/Abhinaytechie"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 border border-[#232323] text-xs font-mono uppercase tracking-[0.08em] text-[#d4d4d4] hover:border-[#f5f5f5] hover:text-[#f5f5f5] transition-colors"
               >
-                <span className="px-3 py-1 bg-white/10 backdrop-blur-sm text-white/80 text-xs uppercase tracking-[0.1em]">
-                  {project.category}
-                </span>
-              </motion.div>
-
-              {/* Impact Badge */}
-              <motion.div
-                className="absolute top-4 right-4 z-10"
-                initial={{ opacity: 0, x: 10 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ delay: 0.3 + index * 0.1, duration: 0.4 }}
-              >
-                <span className="px-3 py-1 bg-white text-black text-xs font-medium">
-                  {project.impact}
-                </span>
-              </motion.div>
-
-              {/* Content */}
-              <div className="p-8 pt-20 space-y-6">
-                <div>
-                  <h3 className="text-white text-2xl font-bold mb-3 group-hover:translate-x-2 transition-transform duration-300">
-                    {project.title}
-                  </h3>
-                  <p className="text-white/50 text-sm leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag, tagIndex) => (
-                    <motion.span
-                      key={tag}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                      transition={{ delay: 0.5 + tagIndex * 0.05, duration: 0.3 }}
-                      whileHover={{ scale: 1.05, borderColor: "rgba(255,255,255,0.4)" }}
-                      className="px-3 py-1 border border-white/20 text-white/60 text-xs font-mono transition-all duration-300"
-                    >
-                      {tag}
-                    </motion.span>
-                  ))}
-                </div>
-
-                {/* Links */}
-                <div className="flex gap-4 pt-4">
-                  {project.links.github && (
-                    <motion.a
-                      href={project.links.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
-                      whileHover={{ x: 4 }}
-                    >
-                      <Github size={16} />
-                      <span>Code</span>
-                    </motion.a>
-                  )}
-                  {project.links.live && (
-                    <motion.a
-                      href={project.links.live}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-white/60 hover:text-white text-sm transition-colors duration-300"
-                      whileHover={{ x: 4 }}
-                    >
-                      <ExternalLink size={16} />
-                      <span>Live Demo</span>
-                    </motion.a>
-                  )}
-                </div>
-              </div>
-
-              {/* Hover Gradient */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent pointer-events-none"
-                initial={{ opacity: 0 }}
-                whileHover={{ opacity: 1 }}
-                transition={{ duration: 0.5 }}
-              />
-
-              {/* Corner accent */}
-              <motion.div
-                className="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2 border-white/0 group-hover:border-white/20 transition-all duration-500"
-              />
-            </motion.article>
-          ))}
-        </motion.div>
-
-        {/* View All Button */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
-          className="mt-16 text-center"
-        >
-          <motion.a
-            href="https://github.com/Abhinaytechie"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-8 py-4 border border-white/30 text-white text-sm uppercase tracking-[0.1em] font-medium hover:border-white hover:bg-white/5 transition-all duration-300"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Github size={18} />
-            View Full Portfolio on GitHub
-          </motion.a>
-        </motion.div>
+                <Github size={15} aria-hidden="true" />
+                <span>View Full Portfolio on GitHub</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,98 +1,82 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 const navLinks = [
-  { name: 'About', href: '#about' },
   { name: 'Work', href: '#projects' },
+  { name: 'About', href: '#about' },
   { name: 'Experience', href: '#experience' },
-  { name: 'Tech', href: '#tech' },
+  { name: 'Stack', href: '#tech' },
+  { name: 'Creator', href: '#creator' },
   { name: 'Contact', href: '#contact' },
 ];
 
 export default function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 100);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   return (
-    <>
-      <motion.nav
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled
-            ? 'bg-black/80 backdrop-blur-md border-b border-white/10'
-            : 'bg-transparent'
-          }`}
-      >
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <a href="#" className="text-white font-bold text-xl tracking-tight">
-              BSA
-            </a>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="relative text-white/80 hover:text-white text-sm uppercase tracking-[0.1em] font-medium transition-colors duration-300 group"
-                >
-                  {link.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
-                </a>
-              ))}
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden text-white p-2"
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-black md:hidden"
+    <header className="sticky top-0 z-30 bg-[#0a0a0a] border-b border-[#232323]">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6">
+        <div className="flex items-center justify-between h-16">
+          <a
+            href="#top"
+            className="font-mono text-xs sm:text-[13px] tracking-[0.08em] font-medium text-[#f5f5f5] hover:text-white transition-colors"
           >
-            <div className="flex flex-col items-center justify-center h-full gap-8">
-              {navLinks.map((link, index) => (
-                <motion.a
-                  key={link.name}
-                  href={link.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1, duration: 0.3 }}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-white text-2xl uppercase tracking-[0.2em] font-medium"
-                >
-                  {link.name}
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            BONDALAPATI ABHINAY / BSA
+          </a>
+
+          <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="text-[13px] text-[#a3a3a3] hover:text-[#f5f5f5] transition-colors duration-200 underline-offset-4 hover:underline"
+              >
+                {link.name}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center gap-1.5 border border-[#232323] px-2.5 py-1.5 font-mono text-xs text-[#f5f5f5] hover:border-[#f5f5f5] transition-colors"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-nav"
+            aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {isMobileMenuOpen ? <X size={15} /> : <Menu size={15} />}
+            <span>{isMobileMenuOpen ? 'CLOSE' : 'MENU'}</span>
+          </button>
+        </div>
+      </div>
+
+      {isMobileMenuOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile"
+          className="md:hidden fixed inset-x-0 top-16 bottom-[62px] z-30 bg-[#0a0a0a] border-t border-[#232323] px-6 py-8 flex flex-col gap-5"
+        >
+          {navLinks.map((link, idx) => (
+            <a
+              key={link.name}
+              href={link.href}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="flex items-baseline justify-between border-b border-[#232323] pb-4 text-xl font-serif text-[#f5f5f5]"
+            >
+              <span>{link.name}</span>
+              <span className="font-mono text-xs text-[#737373]">0{idx + 1}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
   );
 }

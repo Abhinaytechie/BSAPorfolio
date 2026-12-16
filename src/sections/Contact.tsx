@@ -1,323 +1,253 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef, useState } from 'react';
-import { Mail, MapPin, Clock, Github, Linkedin, Send, ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
+
+const EMAIL = 'bbsabhinaywork@gmail.com';
 
 export default function Contact() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: '',
   });
-  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [draftOpened, setDraftOpened] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert('Thank you for your message! I will get back to you soon.');
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    const subject =
+      formData.subject.trim() || `Portfolio Inquiry from ${formData.name.trim()}`;
+    const bodyLines = [
+      `Name: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      '',
+      formData.message.trim(),
+    ];
+    const mailtoUrl = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+    window.location.href = mailtoUrl;
+    setDraftOpened(true);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.16, 1, 0.3, 1] as const,
-      },
-    },
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
-    <section id="contact" className="relative bg-black py-32 overflow-hidden">
-      {/* Animated Background Pattern */}
-      <div className="absolute inset-0 opacity-[0.02]">
-        <motion.div 
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`,
-            backgroundSize: '60px 60px'
-          }}
-          animate={{
-            backgroundPosition: ['0px 0px', '60px 60px'],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "linear",
-          }}
-        />
-      </div>
+    <section
+      id="contact"
+      className="bg-[#0a0a0a] border-b border-[#232323] py-14 sm:py-20"
+    >
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-6">
+        <div className="grid lg:grid-cols-[200px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+          {/* Sticky Rail Label */}
+          <div className="lg:sticky lg:top-24 font-mono text-[11px] uppercase tracking-[0.14em] text-[#737373]">
+            06 / Inquiry
+          </div>
 
-      {/* Glow effect */}
-      <motion.div
-        className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-white/[0.01] rounded-full blur-3xl"
-        animate={{
-          scale: [1, 1.3, 1],
-          opacity: [0.2, 0.4, 0.2],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
-          className="mb-16"
-        >
-          <motion.p 
-            className="text-white/40 text-sm uppercase tracking-[0.2em] font-medium mb-4"
-            animate={{ opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            Let's
-          </motion.p>
-          <h2 className="text-white text-[clamp(2.5rem,5vw,4rem)] font-bold leading-tight">
-            Connect
-          </h2>
-          <p className="text-white/50 text-base mt-4 max-w-xl">
-            Have a project in mind or want to collaborate? I'd love to hear from you!
-          </p>
-        </motion.div>
-
-        <motion.div
-          ref={ref}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-          variants={containerVariants}
-          className="grid lg:grid-cols-2 gap-16"
-        >
-          {/* Left Column - Form */}
-          <motion.div variants={itemVariants}>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid sm:grid-cols-2 gap-6">
-                <motion.div 
-                  className="space-y-2"
-                  animate={{ opacity: focusedField === 'name' ? 1 : 0.8 }}
-                >
-                  <label className="text-white/60 text-sm uppercase tracking-[0.1em]">
-                    Name *
-                  </label>
-                  <motion.input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    onFocus={() => setFocusedField('name')}
-                    onBlur={() => setFocusedField(null)}
-                    className="w-full px-4 py-3 bg-transparent border border-white/20 text-white placeholder:text-white/30 
-                             focus:border-white focus:outline-none transition-colors duration-300"
-                    placeholder="Your name"
-                    whileFocus={{ scale: 1.01 }}
-                  />
-                </motion.div>
-                <motion.div 
-                  className="space-y-2"
-                  animate={{ opacity: focusedField === 'email' ? 1 : 0.8 }}
-                >
-                  <label className="text-white/60 text-sm uppercase tracking-[0.1em]">
-                    Email *
-                  </label>
-                  <motion.input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    onFocus={() => setFocusedField('email')}
-                    onBlur={() => setFocusedField(null)}
-                    className="w-full px-4 py-3 bg-transparent border border-white/20 text-white placeholder:text-white/30 
-                             focus:border-white focus:outline-none transition-colors duration-300"
-                    placeholder="your@email.com"
-                    whileFocus={{ scale: 1.01 }}
-                  />
-                </motion.div>
-              </div>
-
-              <motion.div 
-                className="space-y-2"
-                animate={{ opacity: focusedField === 'subject' ? 1 : 0.8 }}
-              >
-                <label className="text-white/60 text-sm uppercase tracking-[0.1em]">
-                  Subject
-                </label>
-                <motion.input
-                  type="text"
-                  value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  onFocus={() => setFocusedField('subject')}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full px-4 py-3 bg-transparent border border-white/20 text-white placeholder:text-white/30 
-                           focus:border-white focus:outline-none transition-colors duration-300"
-                  placeholder="What's this about?"
-                  whileFocus={{ scale: 1.01 }}
-                />
-              </motion.div>
-
-              <motion.div 
-                className="space-y-2"
-                animate={{ opacity: focusedField === 'message' ? 1 : 0.8 }}
-              >
-                <label className="text-white/60 text-sm uppercase tracking-[0.1em]">
-                  Message *
-                </label>
-                <motion.textarea
-                  required
-                  rows={6}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  onFocus={() => setFocusedField('message')}
-                  onBlur={() => setFocusedField(null)}
-                  className="w-full px-4 py-3 bg-transparent border border-white/20 text-white placeholder:text-white/30 
-                           focus:border-white focus:outline-none transition-colors duration-300 resize-none"
-                  placeholder="Tell me about your project..."
-                  whileFocus={{ scale: 1.01 }}
-                />
-              </motion.div>
-
-              <motion.button
-                type="submit"
-                className="group inline-flex items-center gap-3 px-8 py-4 bg-white text-black text-sm uppercase tracking-[0.1em] font-medium 
-                         hover:bg-white/90 transition-all duration-300"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <motion.span
-                  animate={{ x: [0, 4, 0] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <Send size={16} />
-                </motion.span>
-                Send Message
-              </motion.button>
-            </form>
-          </motion.div>
-
-          {/* Right Column - Info */}
-          <motion.div variants={itemVariants} className="space-y-12">
-            {/* Contact Info */}
-            <div className="space-y-6">
-              <h3 className="text-white/40 text-sm uppercase tracking-[0.2em] font-medium">
-                Get In Touch
-              </h3>
-
-              <div className="space-y-4">
-                <motion.a
-                  href="mailto:bbsabhinaywork@gmail.com"
-                  className="group flex items-center gap-4 p-4 border border-white/10 hover:border-white/30 transition-all duration-300"
-                  whileHover={{ x: 8 }}
-                >
-                  <motion.div 
-                    className="w-10 h-10 border border-white/20 flex items-center justify-center group-hover:border-white/50 transition-colors"
-                    whileHover={{ scale: 1.1 }}
-                  >
-                    <Mail size={16} className="text-white/60 group-hover:text-white transition-colors" />
-                  </motion.div>
-                  <div>
-                    <p className="text-white/40 text-xs uppercase tracking-[0.1em]">Email</p>
-                    <p className="text-white text-sm group-hover:underline">bbsabhinaywork@gmail.com</p>
-                  </div>
-                  <ArrowUpRight size={16} className="ml-auto text-white/30 group-hover:text-white transition-colors" />
-                </motion.a>
-
-                <motion.div 
-                  className="flex items-center gap-4 p-4 border border-white/10"
-                  whileHover={{ x: 4, borderColor: "rgba(255,255,255,0.2)" }}
-                >
-                  <div className="w-10 h-10 border border-white/20 flex items-center justify-center">
-                    <MapPin size={16} className="text-white/60" />
-                  </div>
-                  <div>
-                    <p className="text-white/40 text-xs uppercase tracking-[0.1em]">Location</p>
-                    <p className="text-white text-sm">Hyderabad, India</p>
-                  </div>
-                </motion.div>
-
-                <motion.div 
-                  className="flex items-center gap-4 p-4 border border-white/10"
-                  whileHover={{ x: 4, borderColor: "rgba(255,255,255,0.2)" }}
-                >
-                  <div className="w-10 h-10 border border-white/20 flex items-center justify-center">
-                    <Clock size={16} className="text-white/60" />
-                  </div>
-                  <div>
-                    <p className="text-white/40 text-xs uppercase tracking-[0.1em]">Response Time</p>
-                    <p className="text-white text-sm">Within 24 hours</p>
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div className="space-y-6">
-              <h3 className="text-white/40 text-sm uppercase tracking-[0.2em] font-medium">
-                Follow Me Online
-              </h3>
-
-              <div className="flex gap-4">
-                <motion.a
-                  href="https://github.com/Abhinaytechie"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group w-12 h-12 border border-white/20 flex items-center justify-center hover:border-white hover:bg-white/5 transition-all duration-300"
-                  whileHover={{ scale: 1.1, y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Github size={20} className="text-white/60 group-hover:text-white transition-colors" />
-                </motion.a>
-                <motion.a
-                  href="https://linkedin.com/in/abhinaybondalapati"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group w-12 h-12 border border-white/20 flex items-center justify-center hover:border-white hover:bg-white/5 transition-all duration-300"
-                  whileHover={{ scale: 1.1, y: -4 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Linkedin size={20} className="text-white/60 group-hover:text-white transition-colors" />
-                </motion.a>
-              </div>
-            </div>
-
-            {/* Availability */}
-            <motion.div 
-              className="p-6 border border-white/10"
-              whileHover={{ borderColor: "rgba(255,255,255,0.2)" }}
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <motion.span 
-                  className="w-3 h-3 bg-green-500 rounded-full"
-                  animate={{ scale: [1, 1.2, 1], opacity: [1, 0.7, 1] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                />
-                <span className="text-white text-sm font-medium">Available for Projects</span>
-              </div>
-              <p className="text-white/50 text-sm leading-relaxed">
-                I'm currently open to collaborations and full-time opportunities. 
-                Let's build something amazing together!
+          <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-12">
+            {/* Left Mailto Composer */}
+            <div>
+              <h2 className="font-serif font-normal text-[#f5f5f5] text-[clamp(2rem,4vw,3.25rem)] leading-[1.05] mb-3">
+                Let&apos;s build something useful.
+              </h2>
+              <p className="text-sm sm:text-[15px] text-[#a3a3a3] mb-8 max-w-[48ch]">
+                Have an automation workflow, AI agent, or full-stack project in mind?
+                Compose a note below to open your email client directly.
               </p>
-            </motion.div>
-          </motion.div>
-        </motion.div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid sm:grid-cols-2 gap-5">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373] mb-1.5"
+                    >
+                      Name *
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      placeholder="Your name"
+                      className="w-full bg-transparent border-b border-[#232323] focus:border-[#f5f5f5] focus:outline-none py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#525252] transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373] mb-1.5"
+                    >
+                      Email *
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      placeholder="you@company.com"
+                      className="w-full bg-transparent border-b border-[#232323] focus:border-[#f5f5f5] focus:outline-none py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#525252] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373] mb-1.5"
+                  >
+                    Subject
+                  </label>
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    value={formData.subject}
+                    onChange={(e) =>
+                      setFormData({ ...formData, subject: e.target.value })
+                    }
+                    placeholder="Automation workflow, AI agent, or collaboration"
+                    className="w-full bg-transparent border-b border-[#232323] focus:border-[#f5f5f5] focus:outline-none py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#525252] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373] mb-1.5"
+                  >
+                    Message *
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    required
+                    rows={4}
+                    value={formData.message}
+                    onChange={(e) =>
+                      setFormData({ ...formData, message: e.target.value })
+                    }
+                    placeholder="Share your workflow, timeline, or idea..."
+                    className="w-full bg-transparent border-b border-[#232323] focus:border-[#f5f5f5] focus:outline-none py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#525252] resize-none transition-colors"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#f5f5f5] text-[#0a0a0a] text-[13px] font-semibold tracking-[0.02em] hover:bg-[#d4d4d4] transition-colors"
+                  >
+                    <Mail size={15} aria-hidden="true" />
+                    <span>Open Email Draft</span>
+                  </button>
+
+                  {draftOpened && (
+                    <span
+                      role="status"
+                      className="font-mono text-xs text-[#a3a3a3]"
+                    >
+                      Draft opened for {EMAIL}
+                    </span>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Right Direct Channels */}
+            <div className="border-t border-[#232323]">
+              <div className="py-5 border-b border-[#232323] space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373]">
+                  Direct Email
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <a
+                    href={`mailto:${EMAIL}`}
+                    className="text-base font-medium text-[#f5f5f5] underline underline-offset-4 hover:text-[#a3a3a3] transition-colors break-all"
+                  >
+                    {EMAIL}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-1.5 border border-[#232323] px-3 py-1.5 font-mono text-[11px] text-[#d4d4d4] hover:border-[#f5f5f5] hover:text-[#f5f5f5] transition-colors"
+                    aria-label="Copy email address"
+                  >
+                    {copied ? (
+                      <>
+                        <Check size={13} aria-hidden="true" />
+                        <span>COPIED</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} aria-hidden="true" />
+                        <span>COPY</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="py-5 border-b border-[#232323] space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373]">
+                  Profiles
+                </p>
+                <div className="flex flex-wrap gap-6 text-sm font-medium">
+                  <a
+                    href="https://github.com/Abhinaytechie"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    className="inline-flex items-center gap-1.5 text-[#f5f5f5] underline underline-offset-4 hover:text-[#a3a3a3] transition-colors"
+                  >
+                    <Github size={15} aria-hidden="true" />
+                    <span>GitHub</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/abhinaybondalapati"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile"
+                    className="inline-flex items-center gap-1.5 text-[#f5f5f5] underline underline-offset-4 hover:text-[#a3a3a3] transition-colors"
+                  >
+                    <Linkedin size={15} aria-hidden="true" />
+                    <span>LinkedIn</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="py-5 border-b border-[#232323] space-y-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373]">
+                  Location &amp; Response
+                </p>
+                <p className="text-sm text-[#d4d4d4]">
+                  Hyderabad, India (IST) · Replies within 24 hours
+                </p>
+              </div>
+
+              <div className="py-5 border-b border-[#232323] space-y-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#737373]">
+                  Availability
+                </p>
+                <p className="text-sm text-[#f5f5f5]">
+                  [ ● ] System Engineer at TCS · Open to select freelance automation &amp; AI collaborations
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
