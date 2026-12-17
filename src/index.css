@@ -73,6 +73,18 @@
   animation: skill-marquee 36s linear infinite;
 }
 
+.js .portfolio-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .portfolio-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .portfolio-shell {
   position: relative;
   isolation: isolate;

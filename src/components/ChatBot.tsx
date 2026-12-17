@@ -1,9 +1,9 @@
-import { useId, useState, useRef, useEffect } from 'react';
+import { lazy, Suspense, useId, useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
 import { AI_UNAVAILABLE_MESSAGE, streamAIAgentResponse } from '../lib/aiGateway';
+
+const MarkdownMessage = lazy(() => import('./MarkdownMessage'));
 
 interface Message {
   role: 'user' | 'assistant';
@@ -260,9 +260,9 @@ export default function ChatBot() {
                         message.role === 'user' ? 'text-[#0a0a0a]' : 'prose-invert'
                       }`}
                     >
-                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                        {message.content}
-                      </ReactMarkdown>
+                      <Suspense fallback={<span>{message.content}</span>}>
+                        <MarkdownMessage content={message.content} />
+                      </Suspense>
                     </div>
                   </div>
                 </div>

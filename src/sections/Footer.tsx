@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="max-w-[1280px] mx-auto px-5 sm:px-6 py-10 sm:pr-44">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-[#737373]">
           <p className="text-[#a3a3a3]">
-            © 2026 Bondalapati BSA — System Engineer &amp; AI Automation
+            © 2026 Bhargava Sai Abhinay — System Engineer &amp; AI Automation
           </p>
 
           <p>React · TypeScript · Tailwind · Framer Motion</p>

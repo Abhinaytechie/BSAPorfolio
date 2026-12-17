@@ -53,11 +53,12 @@ export default function Hero() {
           <div className="hero-metadata mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#a3a3a3] sm:mb-3 sm:text-xs">
             <span className="text-[#f5f5f5]">System Engineer @ TCS</span>
             <span>Hyderabad, India</span>
-            <span>Open to Select Freelance &amp; Automation Collaborations</span>
+            <span>Open to AI &amp; Automation Collaborations</span>
           </div>
 
           <div className="hero-grid">
             <h1 className="hero-title max-w-[15ch] font-serif text-[clamp(2.75rem,7.2vw,6.25rem)] font-normal leading-[0.95] tracking-[-0.02em] text-[#f5f5f5]">
+              <span className="sr-only">Bhargava Sai Abhinay — System Engineer. </span>
               Engineering <em className="italic text-[#a3a3a3]">calm</em> AI systems &amp;
               resilient automation.
             </h1>
@@ -84,8 +85,11 @@ export default function Hero() {
                   </div>
                   <img
                     src="/abhinay-cutout.webp"
-                    alt="Abhinay smiling and giving a thumbs-up"
+                    alt="Bhargava Sai Abhinay smiling and giving a thumbs-up"
                     className="hero-avatar-image"
+                    width={1254}
+                    height={1254}
+                    fetchPriority="high"
                   />
                 </div>
                 <figcaption className="hero-profile-info">
@@ -113,8 +117,9 @@ export default function Hero() {
 
             <div className="hero-details border-t border-[#232323] pt-6">
               <p className="max-w-[54ch] text-base leading-relaxed text-[#a3a3a3] sm:text-[17px]">
-                Bondalapati Bhargava Sai Abhinay — AI-integrated full-stack engineer turning
-                complex operational workflows into reliable software with{' '}
+                I build AI agents and automation that reduce repetitive operational
+                work, helping teams move from manual workflows to reliable software.
+                My full-stack work uses{' '}
                 <span className="text-[#f5f5f5]">Python</span>,{' '}
                 <span className="text-[#f5f5f5]">LangChain</span>,{' '}
                 <span className="text-[#f5f5f5]">n8n</span>,{' '}

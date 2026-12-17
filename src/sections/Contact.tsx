@@ -132,7 +132,7 @@ export default function Contact() {
                   Availability
                 </p>
                 <p className="text-sm text-[#f5f5f5]">
-                  [ ● ] System Engineer at TCS · Open to select freelance automation &amp; AI collaborations
+                  [ ● ] System Engineer at TCS · Open to select AI &amp; automation collaborations
                 </p>
               </div>
             </div>

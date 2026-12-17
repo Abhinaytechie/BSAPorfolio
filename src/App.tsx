@@ -16,7 +16,7 @@ import Reveal from './components/Reveal';
 const CreatorHub = lazy(() => import('./sections/CreatorHub'));
 
 function App() {
-  if (window.location.pathname.startsWith('/creator')) {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/creator')) {
     return <Suspense fallback={<div className="hub min-h-screen bg-[#090909] text-[#f2f0ec] p-8 font-mono text-xs">Opening the creator workspace…</div>}><CreatorHub /></Suspense>;
   }
   return (

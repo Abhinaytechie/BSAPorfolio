@@ -6,6 +6,7 @@ export default function Reveal({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
+      className="portfolio-reveal"
       initial={false}
       whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12, margin: '0px 0px -72px 0px' }}

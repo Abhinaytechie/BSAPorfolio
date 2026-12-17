@@ -55,7 +55,7 @@ export default function About() {
                   From prototype to production.
                 </h2>
                 <p className="text-sm font-mono text-[#a3a3a3]">
-                  Bondalapati Bhargava Sai Abhinay · System Engineer at TCS
+                  Bhargava Sai Abhinay · System Engineer at TCS
                 </p>
               </div>
 

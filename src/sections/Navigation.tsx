@@ -29,7 +29,7 @@ export default function Navigation() {
             href="#top"
             className="font-mono text-xs sm:text-[13px] tracking-[0.08em] font-medium text-[#f5f5f5] hover:text-white transition-colors"
           >
-            BONDALAPATI ABHINAY / BSA
+            BHARGAVA SAI ABHINAY / BSA
           </a>
 
           <nav className="hidden md:flex items-center gap-7" aria-label="Primary">

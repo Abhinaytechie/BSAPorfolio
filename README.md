@@ -1,5 +1,12 @@
 # React + TypeScript + Vite
 
+## Production HTML
+
+`npm run build` builds the Vite app, then `scripts/prerender.mjs` renders the portfolio
+React tree into `dist/index.html`. The client hydrates that markup, preserving the
+existing interactive behavior while making the page content available in the initial
+HTML response.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
