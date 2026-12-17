@@ -161,6 +161,7 @@ def map_item(row: dict) -> dict:
     return {"id": row["id"], "title": row["title"], "description": row["description"], "price": row["price"], "image": row["image"], "url": row["url"], "type": row["type"], "hidden": row["hidden"], "featured": row["featured"], "clicks": row["click_count"], "order": row["sort_order"]}
 
 
+@app.get("/", include_in_schema=False)
 @app.get("/api/health")
 async def health():
     return {"ok": True}

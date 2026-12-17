@@ -32,6 +32,13 @@ class AIGatewayRouteTests(unittest.IsolatedAsyncioTestCase):
         await self.client.aclose()
         app.dependency_overrides.pop(current_admin, None)
 
+    async def test_root_health_check_and_api_health_route(self):
+        for path in ("/", "/api/health"):
+            with self.subTest(path=path):
+                response = await self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json(), {"ok": True})
+
     async def test_all_provider_failures_are_sanitized_for_visitors(self):
         with patch.object(ai_gateway, "chat", new=AsyncMock(side_effect=GatewayUnavailable)):
             response = await self.client.post(
