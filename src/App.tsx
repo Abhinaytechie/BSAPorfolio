@@ -10,6 +10,7 @@ import ContentCreation from './sections/ContentCreation';
 import Contact from './sections/Contact';
 import Footer from './sections/Footer';
 import ChatBot from './components/ChatBot';
+import PortfolioTour from './components/PortfolioTour';
 import StrawHatWalker from './components/StrawHatWalker';
 import Reveal from './components/Reveal';
 const CreatorHub = lazy(() => import('./sections/CreatorHub'));
@@ -20,7 +21,16 @@ function App() {
   }
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5] pb-[62px]">
+      <div className="portfolio-shell min-h-screen text-[#f5f5f5] pb-[62px]">
+        <div className="portfolio-cosmos" aria-hidden="true">
+          <div className="portfolio-cosmos-glow" />
+          <div className="portfolio-cosmos-orbit portfolio-cosmos-orbit-main">
+            <span className="portfolio-cosmos-satellite" />
+          </div>
+          <div className="portfolio-cosmos-orbit portfolio-cosmos-orbit-soft">
+            <span className="portfolio-cosmos-satellite" />
+          </div>
+        </div>
         <Navigation />
         <main>
           <Hero />
@@ -33,6 +43,7 @@ function App() {
         </main>
         <Footer />
         <ChatBot />
+        <PortfolioTour />
         <StrawHatWalker />
       </div>
     </MotionConfig>

@@ -8,3 +8,4 @@ __pycache__/
 *.py[cod]
 api/.venv/
 
+PORTFOLIO_DETAILS.md
